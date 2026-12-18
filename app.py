@@ -26,7 +26,7 @@ app.layout = html.Div([
         dcc.Dropdown(
             id='metrica_dropdown',
             value='Volume',
-            options=["Volume", "Transfers", "Skips" ],
+            options=["Volume", "Transfers", "Skips"],
             clearable=False
         )
     ]),
@@ -38,20 +38,26 @@ Output('oi', 'figure'),
 Input("metrica_dropdown", "value")
  )
 
-
-
 def update_g1(metrica_escolhida):
     if not metrica_escolhida:
         return px.bar(title='Selecione um valor')
-    #Data frame
+    #Data frame O IMPORTANTE
     df_agg = (
-        df_file.dropna(subset=["county_IE"]).groupby("county_IE", as_index=False)[metrica_escolhida].sum().sort_values(metrica_escolhida, ascending=False)
+        df_file.dropna(subset=["Mes"]).groupby(["Mes"], as_index=False)[metrica_escolhida].sum().sort_values('Mes')
         )
-    #Qual grafico usar para o data frame
-    fig = px.bar(df_agg, x='county_IE', y= metrica_escolhida, title=metrica_escolhida)
-    fig.update_layout(xaxis_title='Condado', yaxis_title=metrica_escolhida)
 
+    
+    #Qual grafico usar para o data frame
+
+    """fig = px.line(df_agg, x='Mes', y= metrica_escolhida, title=metrica_escolhida, markers=True)
+    fig.update_layout(xaxis_title='Dias do mes', yaxis_title=metrica_escolhida)"""
+    #fig = px.line(df_agg, facet_col='Mes', facet_col_wrap=2)
+    fig = px.line(df_agg, x="Mes", y=metrica_escolhida, markers=True, line_shape='spline', text=metrica_escolhida)
+    
+    fig.update_traces(texttemplate='%{text:,.0f}',textposition='top center')
+    fig.update_layout( xaxis_title='Dias do mes', yaxis_title=metrica_escolhida)
     return fig
 
 if __name__ == '__main__':
     app.run(debug=True)
+    
