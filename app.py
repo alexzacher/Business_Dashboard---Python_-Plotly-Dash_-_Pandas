@@ -3,38 +3,84 @@ import pandas as pd
 import plotly.express as px
 import numpy as np
 
-#Leitura do Arquivo.
+# ----------------------------------- Leitura do Arquivo ---------------------------------
 df_file = pd.read_excel("base_operacional_irlanda_2027-v3.xlsx", sheet_name='Base_Dados')
 
-# -----------------------------------  Date ----------------------------------------------
-#Tratamento de DATA.
-df_file['Data'] = pd.to_datetime(df_file['Data'])
-
+# -----------------------------  Data processing ------------------------------
+# 1. Tratamento de DATE.
+df_file['Date'] = pd.to_datetime(df_file['Date'])
 # 2. Coluna de Mês (.dt)
-df_file["Mes"] = df_file["Data"].dt.to_period("M").dt.to_timestamp()
+df_file["Mes"] = df_file["Date"].dt.to_period("M").dt.to_timestamp()
 # 3. Coluna week_end
-df_file["week_end"] = df_file["Data"].dt.to_period("W-SAT").dt.end_time.dt.normalize()
+df_file["week_end"] = df_file["Date"].dt.to_period("W-SAT").dt.end_time.dt.normalize()
 # 4. Dia da semana em string (ex.: "Monday", "Tuesday"...)
-df_file["Dia_Semana"] = df_file["Data"].dt.day_name()
+df_file["Dia_Semana"] = df_file["Date"].dt.day_name()
 
+# Tratamento dos valores [ Ticket _Closed, Ticket_Transfers, Ticket_Skips]
+for_closed = 'Ticket _Closed'
+for_transf = "Ticket_Transfers"
+for_skips = "Ticket_Skips"
+for x in [for_closed, for_transf, for_skips]:
+    df_file[x] = pd.to_numeric(df_file[x], errors="coerce" ).fillna(0)
+        # Summing them
+df_closed = df_file['Ticket _Closed'].fillna(0).sum()
+df_transf = df_file["Ticket_Transfers"].fillna(0).sum()
+df_skips = df_file["Ticket_Skips"].fillna(0).sum()
+df_volume = df_closed + df_transf + df_skips
+
+# -------------------------------  Layout STYLEs -------------------------------
+estilo_card = {
+    "flex": "1",
+    "minWidth": "180px",
+    "backgroundColor": "#ffffff",
+    "border": "1px solid #d9e2ec",
+    "borderRadius": "10px",
+    "padding": "18px",
+    "textAlign": "center",
+    "boxShadow": "0 2px 6px rgba(15, 23, 42, 0.06)"
+}
 # -----------------------------------  Layout ----------------------------------------------
 app = Dash(__name__)
 app.layout = html.Div([
     html.H1('Titulo do Dash'),
+
+    html.Div([
+        html.Div('Volume'),
+        html.Div(df_volume),
+    ], style=estilo_card),
+    html.Div([
+        html.Div('Closed'),
+        html.Div(df_closed),
+    ]),
+    html.Div([
+        html.Div('Transfers'),
+        html.Div(df_transf),
+    ]),
+    html.Div([
+        html.Div('Skips'),
+        html.Div(df_skips),
+    ]),
+    
+    
+    
+    
+    
+    
     html.Div([
         html.Label('Titulo do Dropdown'),
         dcc.Dropdown(
             id='metrica_dropdown',
-            value='Volume',
-            options=["Volume", "Transfers", "Skips"],
+            value='Ticket _Closed',
+            options=["Ticket _Closed", "Ticket_Transfers", "Ticket_Skips"],
             clearable=False
         )
     ]),
-    dcc.Graph(id='oi')
+    dcc.Graph(id='primeiro_grafico')
 ])
 
+# ----------------------------- Callback | Def --------------------------------
 @callback(
-Output('oi', 'figure'),
+Output('primeiro_grafico', 'figure'),
 Input("metrica_dropdown", "value")
  )
 
@@ -48,17 +94,17 @@ def update_g1(metrica_escolhida):
         )
 
     
-    #Qual grafico usar para o data frame
+# ----------------------- Graph | Chart -----------------------------
 
-    """fig = px.line(df_agg, x='Mes', y= metrica_escolhida, title=metrica_escolhida, markers=True)
-    fig.update_layout(xaxis_title='Dias do mes', yaxis_title=metrica_escolhida)"""
-    #fig = px.line(df_agg, facet_col='Mes', facet_col_wrap=2)
     fig = px.line(df_agg, x="Mes", y=metrica_escolhida, markers=True, line_shape='spline', text=metrica_escolhida)
     
     fig.update_traces(texttemplate='%{text:,.0f}',textposition='top center')
     fig.update_layout( xaxis_title='Dias do mes', yaxis_title=metrica_escolhida)
     return fig
 
+
+
+# ------------------------- Runner ---------------------------------------
 if __name__ == '__main__':
     app.run(debug=True)
     
