@@ -38,6 +38,7 @@ Output('oi', 'figure'),
 Input("metrica_dropdown", "value")
  )
 
+
 def update_g1(metrica_escolhida):
     if not metrica_escolhida:
         return px.bar(title='Selecione um valor')
