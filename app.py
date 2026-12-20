@@ -32,12 +32,12 @@ df_volume = df_closed + df_transf + df_skips
 estilo_card = {
     "flex": "1",
     "minWidth": "180px",
-    "backgroundColor": "#ffffff",
+    "backgroundColor": "#eeeeee",
     "border": "1px solid #d9e2ec",
     "borderRadius": "10px",
     "padding": "18px",
     "textAlign": "center",
-    "boxShadow": "0 2px 6px rgba(15, 23, 42, 0.06)"
+    "boxShadow": "0 2px 6px rgba(15, 23, 42, 30%)"
 }
 # -----------------------------------  Layout ----------------------------------------------
 app = Dash(__name__)
@@ -45,27 +45,27 @@ app.layout = html.Div([
     html.H1('Titulo do Dash'),
 
     html.Div([
-        html.Div('Volume'),
-        html.Div(df_volume),
-    ], style=estilo_card),
-    html.Div([
-        html.Div('Closed'),
-        html.Div(df_closed),
-    ]),
-    html.Div([
-        html.Div('Transfers'),
-        html.Div(df_transf),
-    ]),
-    html.Div([
-        html.Div('Skips'),
-        html.Div(df_skips),
-    ]),
-    
-    
-    
-    
-    
-    
+        html.Div([
+            html.Div("Volume", style={"fontSize": "20px", "color": "#0e0f0f"}),
+            html.Div(df_volume, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+        ], style=estilo_card),
+
+        html.Div([
+            html.Div("Closed", style={"fontSize": "20px", "color": "#5a6772"}),
+            html.Div(df_closed, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+        ], style=estilo_card),
+
+        html.Div([
+            html.Div("Transfers", style={"fontSize": "14px", "color": "#5a6772"}),
+            html.Div(df_transf, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+        ], style=estilo_card),
+
+        html.Div([
+            html.Div("Skips", style={"fontSize": "14px", "color": "#5a6772"}),
+            html.Div(df_skips, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+        ], style=estilo_card),
+    ], style={"display": "flex", "gap": "16px", "flexWrap": "wrap", "marginBottom": "20px"}),
+
     html.Div([
         html.Label('Titulo do Dropdown'),
         dcc.Dropdown(
