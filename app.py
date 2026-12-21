@@ -20,13 +20,17 @@ df_file["Dia_Semana"] = df_file["Date"].dt.day_name()
 for_closed = 'Ticket _Closed'
 for_transf = "Ticket_Transfers"
 for_skips = "Ticket_Skips"
+
 for x in [for_closed, for_transf, for_skips]:
     df_file[x] = pd.to_numeric(df_file[x], errors="coerce" ).fillna(0)
+df_file['Total_volume'] = df_file[for_closed] + df_file[for_transf] + df_file[for_skips]    
         # Summing them
-df_closed = df_file['Ticket _Closed'].fillna(0).sum()
-df_transf = df_file["Ticket_Transfers"].fillna(0).sum()
-df_skips = df_file["Ticket_Skips"].fillna(0).sum()
-df_volume = df_closed + df_transf + df_skips
+Total_Closed = df_file[for_closed].sum()
+Total_Transfers = df_file[for_transf].sum()
+Total_Skips = df_file[for_skips].sum()
+Total_volume = df_file["Total_volume"].sum()
+
+
 
 # -------------------------------  Layout STYLEs -------------------------------
 estilo_card = {
@@ -39,44 +43,65 @@ estilo_card = {
     "textAlign": "center",
     "boxShadow": "0 2px 6px rgba(15, 23, 42, 30%)"
 }
+estilo_painel_filtros = {
+    "flex": "0 0 280px",          # largura fixa de 280px, sem encolher nem esticar
+    "backgroundColor": "#ffffff",
+    "border": "1px solid #d9e2ec",
+    "borderRadius": "10px",
+    "padding": "18px",
+    "boxShadow": "0 2px 6px rgba(15, 23, 42, 0.15)",
+    "position": "sticky",         # fica parado no lado direito ao rolar
+    "top": "24px",
+}
 # -----------------------------------  Layout ----------------------------------------------
 app = Dash(__name__)
 app.layout = html.Div([
     html.H1('Titulo do Dash'),
-
     html.Div([
         html.Div([
             html.Div("Volume", style={"fontSize": "20px", "color": "#0e0f0f"}),
-            html.Div(df_volume, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+            html.Div(f"{Total_volume:,.0f}", style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
         ], style=estilo_card),
 
         html.Div([
             html.Div("Closed", style={"fontSize": "20px", "color": "#5a6772"}),
-            html.Div(df_closed, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+            html.Div(f"{Total_Closed:,.0f}", style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
         ], style=estilo_card),
 
         html.Div([
             html.Div("Transfers", style={"fontSize": "14px", "color": "#5a6772"}),
-            html.Div(df_transf, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+            html.Div(f"{Total_Transfers:,.0f}", style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
         ], style=estilo_card),
 
         html.Div([
             html.Div("Skips", style={"fontSize": "14px", "color": "#5a6772"}),
-            html.Div(df_skips, style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
+            html.Div(f"{Total_Skips:,.0f}", style={"fontSize": "30px", "fontWeight": "700", "marginTop": "8px"}),
         ], style=estilo_card),
     ], style={"display": "flex", "gap": "16px", "flexWrap": "wrap", "marginBottom": "20px"}),
 
+    # Linha com gráfico à esquerda e painel de filtros à direita
     html.Div([
-        html.Label('Titulo do Dropdown'),
-        dcc.Dropdown(
-            id='metrica_dropdown',
-            value='Ticket _Closed',
-            options=["Ticket _Closed", "Ticket_Transfers", "Ticket_Skips"],
-            clearable=False
-        )
-    ]),
-    dcc.Graph(id='primeiro_grafico')
-])
+        dcc.Graph(
+            id='primeiro_grafico',
+            style={"flex": "1", "minWidth": 0},
+        ),
+        html.Div([
+            html.H2('Filtros', style={"marginTop": 0}),
+            html.Label('Titulo do Dropdown'),
+            dcc.Dropdown(
+                id='metrica_dropdown',
+                value="Total_volume",
+                options=["Total_volume", "Ticket _Closed", "Ticket_Transfers", "Ticket_Skips"],
+                clearable=False
+            )
+        ], style=estilo_painel_filtros),
+    ], style={
+        "display": "flex",
+        "gap": "20px",
+        "alignItems": "flex-start",
+        "width": "100%",
+    }),
+], style={"padding": "24px", "fontFamily": "Arial, sans-serif"})
 
 # ----------------------------- Callback | Def --------------------------------
 @callback(
