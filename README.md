@@ -3,7 +3,7 @@
 <img width="2547" height="1354" alt="Captura de tela 2026-12-22 113203" src="https://github.com/user-attachments/assets/bbfec17c-9c30-4e02-806e-984b7d32d700" />
 
 # Ireland Operations — Showcase Dash
-
+Version 3.2 - Next update - new graphics and analises, translating some variable words ( PT TO ENG )
 An interactive, single-file operational dashboard built with **Dash**, **Plotly**, and **pandas**, designed for executive exhibition of Ireland-based operational data (`base_operacional_irlanda_2027-v3.xlsx`, `Base_Dados` sheet). It combines dynamic KPI cards, a sticky sidebar of synchronized filters, time-series and categorical visuals, a detailed representative table, and a satellite-streets map for `town_IE`.
 
 ---
